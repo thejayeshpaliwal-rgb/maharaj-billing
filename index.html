@@ -140,7 +140,7 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJOehzZrotkp9nBJG2Q4B-pPe3Sm6lum2U4vjvMXfow8qFeKFfez9jYDRuR7BbbMKB/exec";
   const UPI_ID = "thejayeshpaliwal@okaxis";
   const SHOP_NAME = "Shri Krishna Sweet Home";
-  const ADMIN_PIN = "1234";
+  const ADMIN_PIN = "1973";
 
   let menuItems = [];
   let settings = { Dine_In_Enabled: "ON", Delivery_Enabled: "OFF" };
@@ -213,7 +213,7 @@
   function getCartSummary() {
     let total = 0, count = 0, lines = [];
     for (const id in cart) {
-      const item = menuItems.find(m => m.Item_ID === id);
+      const item = menuItems.find(m => String(m.Item_ID).trim() === String(id).trim());
       if (!item) continue;
       const q = cart[id];
       const sub = q * Number(item.Price);
