@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - MAHARAJ Vade Wale</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #fff8f0; color: #2b1d14; padding-bottom: 40px; }
+    header { background: #2b1d14; color: #fff; padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.85; }
+    .container { padding: 12px; max-width: 600px; margin: auto; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .voice-box { background: #fff3e0; border: 1px dashed #e65100; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 12px; }
+    .voice-btn { background: #e65100; color: #fff; border: none; padding: 10px 18px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .voice-btn.listening { background: #c62828; }
+    input, select { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d7c3b0; border-radius: 8px; font-size: 14px; }
+    .primary-btn { width: 100%; background: #c62828; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .secondary-btn { width: 100%; background: #2e7d32; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .small-btn { background: #e65100; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .paid-btn { background: #2e7d32; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .sales-grid { display: flex; gap: 8px; margin-top: 8px; }
+    .sales-box { flex: 1; background: #fff3e0; padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; }
+    .sales-box strong { display: block; font-size: 16px; color: #c62828; }
+    .order-card { border-left: 4px solid #e65100; background: #fff8f0; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+    .order-card.completed { border-left-color: #2e7d32; opacity: 0.75; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .menu-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-ctrl button { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #c62828; background: #fff; color: #c62828; font-weight: bold; cursor: pointer; }
+    .status-msg { font-size: 13px; color: #2e7d32; font-weight: 600; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>MAHARAJ Vade Wale • Admin</h1>
+  <p>Staff Counter Billing & Live Orders</p>
+</header>
+
+<div class="container">
+  <div id="adminLogin" class="card">
+    <h3>Admin Login</h3>
+    <input type="password" id="adminPin" placeholder="PIN daalein">
+    <button class="primary-btn" onclick="unlockAdmin()">Unlock</button>
+  </div>
+
+  <div id="adminPanel" class="hidden">
+    <!-- DAILY SALES SUMMARY -->
+    <div class="card">
+      <div class="order-head">
+        <h3 style="margin:0;">Aaj Ki Sales</h3>
+        <button class="small-btn" onclick="loadOrders()">Refresh</button>
+      </div>
+      <div class="sales-grid">
+        <div class="sales-box">Total<strong id="salesTotal">₹0</strong></div>
+        <div class="sales-box">Cash<strong id="salesCash">₹0</strong></div>
+        <div class="sales-box">UPI<strong id="salesUpi">₹0</strong></div>
+        <div class="sales-box">Orders<strong id="salesCount">0</strong></div>
+      </div>
+    </div>
+
+    <!-- LIVE ORDERS -->
+    <div class="card">
+      <h3 style="margin:0 0 6px;">Live Orders</h3>
+      <div id="liveOrdersList"><p style="font-size:13px;">Loading...</p></div>
+    </div>
+
+    <!-- STAFF VOICE BILLING -->
+    <div class="voice-box">
+      <button class="voice-btn" id="staffVoiceBtn" onclick="startVoice()">🎤 Staff Voice Billing</button>
+      <p id="staffVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Bolen: "3 Kachori, 1 Farsan, Cash"</p>
+    </div>
+
+    <!-- QUICK COUNTER BILLING -->
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Counter / Offline Bill</h3>
+      <div id="adminMenuList"></div>
+      <hr style="border:none; border-top:1px solid #eee; margin:10px 0;">
+      <h3 style="text-align:right; color:#c62828; margin:6px 0;">Total: ₹<span id="adminTotal">0</span></h3>
+      <label>Customer Naam (Optional)</label>
+      <input type="text" id="adminCustName" placeholder="Walk-in">
+      <label>Mobile Number (Optional, Points ke liye)</label>
+      <input type="tel" id="adminCustMobile" placeholder="10 digit number" maxlength="10">
+      <label>Payment Mode</label>
+      <select id="adminPayMode">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+      </select>
+      <button class="secondary-btn" onclick="placeCounterBill()">Bill Save Karein (Paid)</button>
+      <p id="adminStatus" class="status-msg"></p>
+    </div>
+
+    <!-- ITEM STOCK ON/OFF -->
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Item Stock ON / OFF</h3>
+      <div id="stockControlList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJOehzZrotkp9nBJG2Q4B-pPe3Sm6lum2U4vjvMXfow8qFeKFfez9jYDRuR7BbbMKB/exec";
+  const ADMIN_PIN = "1973";
+
+  let menuItems = [];
+  let cart = {};
+
+  function unlockAdmin() {
+    if (document.getElementById("adminPin").value === ADMIN_PIN) {
+      document.getElementById("adminLogin").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      loadMenu();
+      loadOrders();
+    } else {
+      alert("Galat PIN!");
+    }
+  }
+
+  async function loadMenu() {
+    try {
+      const res = await fetch(SCRIPT_URL + "?action=getMenu");
+      const data = await res.json();
+      if (data.status === "ok") {
+        menuItems = data.menu || [];
+        renderAdminMenu();
+        renderStockControls();
+      }
+    } catch (e) {}
+  }
+
+  function renderAdminMenu() {
+    const el = document.getElementById("adminMenuList");
+    let total = 0;
+    el.innerHTML = menuItems.map(item => {
+      const id = String(item.Item_ID).trim();
+      const qty = cart[id] || 0;
+      total += qty * Number(item.Price);
+      return `
+        <div class="menu-row">
+          <span><b>${item.Item_Name}</b> (₹${item.Price})</span>
+          <div class="qty-ctrl">
+            <button onclick="updateQty('${id}', -1)">-</button>
+            <span>${qty}</span>
+            <button onclick="updateQty('${id}', 1)">+</button>
+          </div>
+        </div>`;
+    }).join("");
+    document.getElementById("adminTotal").textContent = total;
+  }
+
+  function updateQty(id, delta) {
+    cart[id] = Math.max(0, (cart[id] || 0) + delta);
+    if (cart[id] === 0) delete cart[id];
+    renderAdminMenu();
+  }
+
+  async function loadOrders() {
+    const el = document.getElementById("liveOrdersList");
+    el.innerHTML = "<p style='font-size:13px;'>Loading...</p>";
+    try {
+      const res = await fetch(SCRIPT_URL + "?action=getOrders");
+      const data = await res.json();
+      const ts = data.todaySales || { total: 0, cash: 0, upi: 0, count: 0 };
+      document.getElementById("salesTotal").textContent = "₹" + ts.total;
+      document.getElementById("salesCash").textContent = "₹" + ts.cash;
+      document.getElementById("salesUpi").textContent = "₹" + ts.upi;
+      document.getElementById("salesCount").textContent = ts.count;
+
+      const orders = data.orders || [];
+      if (!orders.length) {
+        el.innerHTML = "<p style='font-size:13px;'>Abhi koi order nahi hai.</p>";
+        return;
+      }
+      el.innerHTML = orders.map(o => {
+        const vals = Object.values(o);
+        const oid = o.Order_ID || vals[1] || "";
+        const otype = o.Order_Type || vals[4] || "";
+        const cname = o.Customer_Name || vals[5] || "Customer";
+        const mob = o.Mobile || o.Mobile_Number || vals[6] || "";
+        const items = o.Items || o.Items_Summary || vals[8] || "";
+        const total = o.Total || o.Total_Amount || vals[9] || 0;
+        const payMode = o.Payment_Mode || vals[10] || "";
+        const payStatus = o.Payment_Status || vals[11] || "";
+        const isPaid = String(payStatus).toLowerCase() === "paid";
+
+        return `
+          <div class="order-card ${isPaid ? 'completed' : ''}">
+            <div class="order-head">
+              <strong>${oid}</strong>
+              <span><b>₹${total}</b> • ${payMode} (${payStatus})</span>
+            </div>
+            <div><b>${cname}</b> ${mob ? '• ' + mob : ''} (${otype})</div>
+            <div style="margin:4px 0; color:#444;">${items}</div>
+            ${isPaid ? '<span style="color:#2e7d32; font-weight:600; font-size:12px;">✓ Paid & Completed</span>' : `<button class="paid-btn" onclick="markOrderPaid('${oid}')">Mark as Paid / Completed</button>`}
+          </div>`;
+      }).join("");
+    } catch (e) {
+      el.innerHTML = "<p style='color:red; font-size:13px;'>Orders load nahi hue.</p>";
+    }
+  }
+
+  async function markOrderPaid(orderId) {
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "markPaid", order_id: orderId })
+      });
+      const data = await res.json();
+      if (data.status === "ok") loadOrders();
+    } catch (e) { alert("Error!"); }
+  }
+
+  function renderStockControls() {
+    const el = document.getElementById("stockControlList");
+    el.innerHTML = menuItems.map(item => {
+      const id = String(item.Item_ID).trim();
+      const isOOS = String(item.Status).toLowerCase().includes("out");
+      return `
+        <div class="menu-row">
+          <span><b>${item.Item_Name}</b> (${isOOS ? '<span style="color:#c62828;">Out</span>' : '<span style="color:#2e7d32;">In Stock</span>'})</span>
+          <button class="small-btn" style="background:${isOOS ? '#2e7d32' : '#c62828'};" onclick="toggleStock('${id}', '${isOOS ? 'Available' : 'Out of Stock'}')">
+            ${isOOS ? 'ON Karein' : 'OFF Karein'}
+          </button>
+        </div>`;
+    }).join("");
+  }
+
+  async function toggleStock(id, newStatus) {
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "toggleStock", item_id: id, new_status: newStatus })
+      });
+      const data = await res.json();
+      if (data.status === "ok") loadMenu();
+    } catch (e) { alert("Error!"); }
+  }
+
+  async function placeCounterBill() {
+    let total = 0, lines = [];
+    for (const id in cart) {
+      const item = menuItems.find(m => String(m.Item_ID).trim() === String(id).trim());
+      if (!item) continue;
+      const q = cart[id];
+      const sub = q * Number(item.Price);
+      total += sub;
+      lines.push(`${item.Item_Name} x${q} (₹${sub})`);
+    }
+    if (total <= 0) return alert("Pehle koi item add karein!");
+
+    const statusEl = document.getElementById("adminStatus");
+    statusEl.textContent = "Bill save ho raha hai...";
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          order_source: "Offline Counter",
+          order_type: "Counter",
+          customer_name: document.getElementById("adminCustName").value.trim() || "Walk-in",
+          mobile_number: document.getElementById("adminCustMobile").value.trim(),
+          address: "",
+          items_summary: lines.join(", "),
+          total_amount: total,
+          payment_mode: document.getElementById("adminPayMode").value,
+          payment_status: "Paid",
+          order_status: "Completed",
+          redeem_points: false
+        })
+      });
+      const data = await res.json();
+      if (data.status === "ok") {
+        statusEl.textContent = `Done! Bill ${data.order_id} saved.`;
+        cart = {};
+        renderAdminMenu();
+        loadOrders();
+      }
+    } catch (e) { statusEl.textContent = "Network error!"; }
+  }
+
+  function startVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Chrome browser use karein.");
+    const rec = new SpeechRecognition();
+    rec.lang = "en-IN";
+    const btn = document.getElementById("staffVoiceBtn");
+    const txt = document.getElementById("staffVoiceText");
+    btn.classList.add("listening");
+    txt.textContent = "Sun raha hoon... boliye";
+
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      let text = spoken.toLowerCase();
+      if (text.includes("cash") || text.includes("कैश")) document.getElementById("adminPayMode").value = "Cash";
+      if (text.includes("upi") || text.includes("online") || text.includes("यूपीआई")) document.getElementById("adminPayMode").value = "UPI";
+
+      const hindiNums = { "एक":"1", "दो":"2", "तीन":"3", "चार":"4", "पांच":"5", "पाँच":"5", "ek":"1", "one":"1", "do":"2", "two":"2", "teen":"3", "three":"3", "chaar":"4", "char":"4", "four":"4", "paanch":"5", "five":"5" };
+      Object.keys(hindiNums).forEach(w => { text = text.replace(new RegExp(`\\b${w}\\b`, "gi"), hindiNums[w]); });
+
+      const aliases = {
+        "vada pav": ["vada pav", "wada pav", "bada pav", "vadapav", "वड़ा पाव", "वडा पाव", "vada"],
+        "bhaje pav": ["bhaje pav", "bhajiya pav", "bhaji pav", "भजे पाव", "bhaje"],
+        "kachori": ["kachori", "kachodi", "कचौरी", "कचोरी"],
+        "dhokla": ["dhokla", "khaman", "ढोकला", "खमन"],
+        "fafda": ["fafda", "phafda", "फाफड़ा"],
+        "jalebi": ["jalebi", "jilebi", "जलेबी"],
+        "masala papdi": ["masala papdi", "papdi", "पापड़ी"],
+        "gulab jamun": ["gulab jamun", "jamun", "गुलाब जामुन"],
+        "farsan": ["farsan", "namkeen", "फरसाण"],
+        "churma": ["churma", "चूरमा"],
+        "meetha vada": ["meetha vada", "mitha vada", "मीठा वड़ा"]
+      };
+
+      const added = [];
+      menuItems.forEach(item => {
+        const baseName = item.Item_Name.toLowerCase().trim();
+        const id = String(item.Item_ID).trim();
+        const keys = aliases[baseName] || [baseName];
+        for (const k of keys) {
+          const idx = text.indexOf(k);
+          if (idx !== -1) {
+            const before = text.slice(Math.max(0, idx - 12), idx);
+            const numMatch = before.match(/(\d+)\s*$/);
+            const q = numMatch ? Number(numMatch[1]) : 1;
+            cart[id] = (cart[id] || 0) + q;
+            added.push(`${item.Item_Name} x${q}`);
+            break;
+          }
+        }
+      });
+      renderAdminMenu();
+      txt.textContent = added.length ? `✅ Add hua: ${added.join(", ")}` : `Suna: "${spoken}"`;
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.start();
+  }
+</script>
+</body>
+</html>
