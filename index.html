@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shri Krishna Sweet Home - MAHARAJ Vade Wale</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #fff8f0; color: #2b1d14; padding-bottom: 90px; }
+    header { background: linear-gradient(135deg, #c62828, #e65100); color: #fff; padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .tabs { display: flex; background: #fff; border-bottom: 1px solid #ead8c5; position: sticky; top: 62px; z-index: 9; }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: none; font-weight: 600; color: #7a5c48; cursor: pointer; font-size: 14px; }
+    .tab-btn.active { color: #c62828; border-bottom: 3px solid #c62828; }
+    .container { padding: 12px; max-width: 600px; margin: auto; }
+    .voice-box { background: #fff3e0; border: 1px dashed #e65100; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 14px; }
+    .voice-btn { background: #e65100; color: #fff; border: none; padding: 10px 18px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .voice-btn.listening { background: #c62828; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .menu-item { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .menu-item.out-of-stock { opacity: 0.55; }
+    .item-info h3 { margin: 0 0 4px; font-size: 15px; }
+    .item-info p { margin: 0; font-size: 13px; color: #6d4c41; }
+    .badge-oos { background: #ffcdd2; color: #b71c1c; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-ctrl button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #c62828; background: #fff; color: #c62828; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .qty-ctrl button.add-btn { width: auto; padding: 0 12px; font-size: 13px; background: #c62828; color: #fff; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d7c3b0; border-radius: 8px; font-size: 14px; }
+    .primary-btn { width: 100%; background: #c62828; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .secondary-btn { width: 100%; background: #2e7d32; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #2b1d14; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
+    .cart-bar button { background: #ff9800; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .hidden { display: none !important; }
+    .qr-box { text-align: center; padding: 10px; background: #fafafa; border-radius: 10px; margin: 10px 0; }
+    .qr-box img { max-width: 190px; border-radius: 8px; }
+    .status-msg { font-size: 13px; color: #2e7d32; font-weight: 600; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Shri Krishna Sweet Home</h1>
+  <p>MAHARAJ Vade Wale • Ahilyanagar</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('customer')">Menu & Order</button>
+  <button class="tab-btn" onclick="switchTab('cart')">Cart (<span id="tabCartCount">0</span>)</button>
+  <button class="tab-btn" onclick="switchTab('admin')">Admin / Staff</button>
+</div>
+
+<!-- CUSTOMER MENU TAB -->
+<div id="customerTab" class="container">
+  <div class="voice-box">
+    <button class="voice-btn" id="custVoiceBtn" onclick="startVoice('customer')">🎤 Bolkar Order Dein</button>
+    <p id="custVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Jaise bolen: "2 Vada Pav aur 1 Jalebi"</p>
+  </div>
+  <div id="menuList"><p style="text-align:center;">Menu load ho raha hai...</p></div>
+</div>
+
+<!-- CART & CHECKOUT TAB -->
+<div id="cartTab" class="container hidden">
+  <div class="card">
+    <h3>Aapka Order</h3>
+    <div id="cartItems"><p>Cart khali hai.</p></div>
+    <hr style="border:none; border-top:1px solid #eee;">
+    <h3 style="text-align:right; color:#c62828;">Total: ₹<span id="cartTotal">0</span></h3>
+  </div>
+
+  <div class="card">
+    <h3>Details</h3>
+    <label>Order Type</label>
+    <select id="orderType" onchange="toggleAddress()">
+      <option value="Dine-in">Dine-in / Counter Pickup</option>
+    </select>
+
+    <label>Aapka Naam *</label>
+    <input type="text" id="custName" placeholder="Naam likhein">
+
+    <label>Mobile / WhatsApp Number *</label>
+    <input type="tel" id="custMobile" placeholder="10 digit number" maxlength="10">
+
+    <div id="addressBox" class="hidden">
+      <label>Delivery Address *</label>
+      <textarea id="custAddress" rows="2" placeholder="Poora pata likhein"></textarea>
+    </div>
+
+    <div class="qr-box">
+      <p style="margin:0 0 6px; font-weight:600;">Direct UPI Pay (0% Fee)</p>
+      <img id="upiQrImg" src="" alt="UPI QR">
+      <p style="font-size:12px; color:#555; margin:6px 0 0;">UPI ID: <strong id="displayUpiId"></strong></p>
+    </div>
+
+    <button class="primary-btn" onclick="placeOrder('Customer App', 'UPI', 'Pending')">Order Place Karein</button>
+    <p id="orderStatus" class="status-msg"></p>
+  </div>
+</div>
+
+<!-- ADMIN / STAFF TAB -->
+<div id="adminTab" class="container hidden">
+  <div id="adminLogin" class="card">
+    <h3>Staff / Admin Login</h3>
+    <input type="password" id="adminPin" placeholder="PIN daalein (Default: 1234)">
+    <button class="primary-btn" onclick="unlockAdmin()">Unlock</button>
+  </div>
+
+  <div id="adminPanel" class="hidden">
+    <div class="voice-box">
+      <button class="voice-btn" id="staffVoiceBtn" onclick="startVoice('staff')">🎤 Staff Voice Billing</button>
+      <p id="staffVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Bolen: "3 Kachori, 1 Farsan, Cash"</p>
+    </div>
+
+    <div class="card">
+      <h3>Counter / Offline Bill</h3>
+      <div id="adminCartSummary"><p style="font-size:13px;">Pehle Menu tab se item chunein ya Voice Billing dabayein.</p></div>
+      <h3 style="text-align:right; color:#c62828;">Total: ₹<span id="adminTotal">0</span></h3>
+      <label>Customer Naam (Optional)</label>
+      <input type="text" id="adminCustName" placeholder="Walk-in">
+      <label>Mobile Number (Optional)</label>
+      <input type="tel" id="adminCustMobile" placeholder="10 digit number" maxlength="10">
+      <label>Payment Mode</label>
+      <select id="adminPayMode">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+      </select>
+      <button class="secondary-btn" onclick="placeOrder('Offline Counter', document.getElementById('adminPayMode').value, 'Paid')">Bill Save Karein (Paid)</button>
+      <p id="adminStatus" class="status-msg"></p>
+    </div>
+  </div>
+</div>
+
+<div class="cart-bar" id="cartBar" onclick="switchTab('cart')">
+  <div><strong id="barCount">0 items</strong> | ₹<span id="barTotal">0</span></div>
+  <button>View Cart →</button>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJOehzZrotkp9nBJG2Q4B-pPe3Sm6lum2U4vjvMXfow8qFeKFfez9jYDRuR7BbbMKB/exec";
+  const UPI_ID = "thejayeshpaliwal@okaxis";
+  const SHOP_NAME = "Shri Krishna Sweet Home";
+  const ADMIN_PIN = "1234";
+
+  let menuItems = [];
+  let settings = { Dine_In_Enabled: "ON", Delivery_Enabled: "OFF" };
+  let cart = {};
+
+  document.getElementById("displayUpiId").textContent = UPI_ID;
+
+  async function loadMenu() {
+    try {
+      const res = await fetch(SCRIPT_URL + "?action=getMenu");
+      const data = await res.json();
+      if (data.status === "ok") {
+        menuItems = data.menu || [];
+        settings = data.settings || settings;
+        applySettings();
+        renderMenu();
+      }
+    } catch (err) {
+      document.getElementById("menuList").innerHTML = "<p style='color:red;'>Menu load nahi hua. SCRIPT_URL check karein.</p>";
+    }
+  }
+
+  function applySettings() {
+    const typeSelect = document.getElementById("orderType");
+    typeSelect.innerHTML = "";
+    if (String(settings.Dine_In_Enabled).toUpperCase() === "ON") {
+      typeSelect.innerHTML += `<option value="Dine-in">Dine-in / Counter Pickup</option>`;
+    }
+    if (String(settings.Delivery_Enabled).toUpperCase() === "ON") {
+      typeSelect.innerHTML += `<option value="Delivery">Home Delivery</option>`;
+    }
+    toggleAddress();
+  }
+
+  function toggleAddress() {
+    const isDel = document.getElementById("orderType").value === "Delivery";
+    document.getElementById("addressBox").classList.toggle("hidden", !isDel);
+  }
+
+  function renderMenu() {
+    const el = document.getElementById("menuList");
+    el.innerHTML = "";
+    menuItems.forEach(item => {
+      const isOOS = String(item.Status).toLowerCase().includes("out");
+      const qty = cart[item.Item_ID] || 0;
+      const div = document.createElement("div");
+      div.className = "menu-item" + (isOOS ? " out-of-stock" : "");
+      div.innerHTML = `
+        <div class="item-info">
+          <h3>${item.Item_Name} ${isOOS ? '<span class="badge-oos">Out of Stock</span>' : ''}</h3>
+          <p>₹${item.Price} / ${item.Unit}</p>
+        </div>
+        <div class="qty-ctrl">
+          ${isOOS ? '' : qty === 0
+            ? `<button class="add-btn" onclick="updateQty('${item.Item_ID}', 1)">+ Add</button>`
+            : `<button onclick="updateQty('${item.Item_ID}', -1)">-</button><span>${qty}</span><button onclick="updateQty('${item.Item_ID}', 1)">+</button>`
+          }
+        </div>`;
+      el.appendChild(div);
+    });
+    updateCartUI();
+  }
+
+  function updateQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderMenu();
+  }
+
+  function getCartSummary() {
+    let total = 0, count = 0, lines = [];
+    for (const id in cart) {
+      const item = menuItems.find(m => m.Item_ID === id);
+      if (!item) continue;
+      const q = cart[id];
+      const sub = q * Number(item.Price);
+      total += sub;
+      count += q;
+      lines.push(`${item.Item_Name} x${q} (₹${sub})`);
+    }
+    return { total, count, summary: lines.join(", "), lines };
+  }
+
+  function updateCartUI() {
+    const { total, count, lines } = getCartSummary();
+    document.getElementById("tabCartCount").textContent = count;
+    document.getElementById("barCount").textContent = `${count} item${count === 1 ? '' : 's'}`;
+    document.getElementById("barTotal").textContent = total;
+    document.getElementById("cartTotal").textContent = total;
+    document.getElementById("adminTotal").textContent = total;
+
+    const listHtml = lines.length ? lines.map(l => `<p style="margin:6px 0; font-size:14px;">• ${l}</p>`).join("") : "<p>Cart khali hai.</p>";
+    document.getElementById("cartItems").innerHTML = listHtml;
+    document.getElementById("adminCartSummary").innerHTML = listHtml;
+
+    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${total}&cu=INR`;
+    document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+  }
+
+  function switchTab(tab) {
+    document.getElementById("customerTab").classList.toggle("hidden", tab !== "customer");
+    document.getElementById("cartTab").classList.toggle("hidden", tab !== "cart");
+    document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
+    document.querySelectorAll(".tab-btn").forEach((b, i) => {
+      b.classList.toggle("active", (tab === "customer" && i === 0) || (tab === "cart" && i === 1) || (tab === "admin" && i === 2));
+    });
+  }
+
+  function unlockAdmin() {
+    if (document.getElementById("adminPin").value === ADMIN_PIN) {
+      document.getElementById("adminLogin").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+    } else {
+      alert("Galat PIN!");
+    }
+  }
+
+  async function placeOrder(source, payMode, payStatus) {
+    const { total, summary } = getCartSummary();
+    if (total <= 0) return alert("Pehle koi item add karein!");
+
+    const isCust = source === "Customer App";
+    const name = isCust ? document.getElementById("custName").value.trim() : (document.getElementById("adminCustName").value.trim() || "Walk-in");
+    const mobile = isCust ? document.getElementById("custMobile").value.trim() : document.getElementById("adminCustMobile").value.trim();
+    const orderType = isCust ? document.getElementById("orderType").value : "Counter";
+    const address = (isCust && orderType === "Delivery") ? document.getElementById("custAddress").value.trim() : "";
+
+    if (isCust && (!name || mobile.length < 10)) return alert("Naam aur 10-digit mobile number zaroor daalein!");
+    if (isCust && orderType === "Delivery" && !address) return alert("Delivery address daalein!");
+
+    const statusEl = document.getElementById(isCust ? "orderStatus" : "adminStatus");
+    statusEl.textContent = "Order save ho raha hai...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          order_source: source,
+          order_type: orderType,
+          customer_name: name,
+          mobile_number: mobile,
+          address: address,
+          items_summary: summary,
+          total_amount: total,
+          payment_mode: payMode,
+          payment_status: payStatus,
+          order_status: isCust ? "New" : "Completed"
+        })
+      });
+      const data = await res.json();
+      if (data.status === "ok") {
+        statusEl.textContent = `Done! Order ID: ${data.order_id} save ho gaya.`;
+        cart = {};
+        renderMenu();
+      } else {
+        statusEl.textContent = "Error: " + data.message;
+      }
+    } catch (e) {
+      statusEl.textContent = "Network error, dubara try karein.";
+    }
+  }
+
+  function startVoice(mode) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Chrome browser use karein (voice support ke liye).");
+    const rec = new SpeechRecognition();
+    rec.lang = "en-IN";
+    const btn = document.getElementById(mode === "customer" ? "custVoiceBtn" : "staffVoiceBtn");
+    const txt = document.getElementById(mode === "customer" ? "custVoiceText" : "staffVoiceText");
+    btn.classList.add("listening");
+    txt.textContent = "Sun raha hoon... boliye";
+
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript.toLowerCase();
+      txt.textContent = `Aapne bola: "${spoken}"`;
+      parseVoiceToCart(spoken, mode);
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.start();
+  }
+
+  function parseVoiceToCart(text, mode) {
+    const numMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, chaar:4, four:4, paanch:5, five:5 };
+    menuItems.forEach(item => {
+      if (String(item.Status).toLowerCase().includes("out")) return;
+      const name = item.Item_Name.toLowerCase();
+      if (text.includes(name)) {
+        const regex = new RegExp(`(\\d+|ek|one|do|two|teen|three|chaar|four|paanch|five)\\s+${name}`);
+        const match = text.match(regex);
+        let q = 1;
+        if (match) q = isNaN(match[1]) ? (numMap[match[1]] || 1) : Number(match[1]);
+        cart[item.Item_ID] = (cart[item.Item_ID] || 0) + q;
+      }
+    });
+    if (mode === "staff") {
+      if (text.includes("cash")) document.getElementById("adminPayMode").value = "Cash";
+      if (text.includes("upi") || text.includes("online")) document.getElementById("adminPayMode").value = "UPI";
+    }
+    renderMenu();
+  }
+
+  loadMenu();
+</script>
+</body>
+</html>
