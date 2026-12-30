@@ -20,6 +20,8 @@
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
     .menu-item { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .menu-item.out-of-stock { opacity: 0.55; }
+    .item-left { display: flex; align-items: center; gap: 10px; }
+    .item-img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: #f3e5d8; flex-shrink: 0; }
     .item-info h3 { margin: 0 0 4px; font-size: 15px; }
     .item-info p { margin: 0; font-size: 13px; color: #6d4c41; }
     .badge-oos { background: #ffcdd2; color: #b71c1c; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
@@ -29,13 +31,16 @@
     .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d7c3b0; border-radius: 8px; font-size: 14px; }
     .primary-btn { width: 100%; background: #c62828; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .secondary-btn { width: 100%; background: #2e7d32; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .upi-app-btn { display: block; width: 100%; background: #1a73e8; color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 10px; }
     .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #2b1d14; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
     .cart-bar button { background: #ff9800; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .hidden { display: none !important; }
-    .qr-box { text-align: center; padding: 10px; background: #fafafa; border-radius: 10px; margin: 10px 0; }
-    .qr-box img { max-width: 190px; border-radius: 8px; }
+    .qr-box { text-align: center; padding: 12px; background: #fafafa; border-radius: 10px; margin: 10px 0; border: 1px solid #eee; }
+    .qr-box img { max-width: 185px; border-radius: 8px; }
     .status-msg { font-size: 13px; color: #2e7d32; font-weight: 600; margin-top: 6px; }
+    .points-box { background: #e8f5e9; border: 1px solid #81c784; border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 13px; color: #1b5e20; }
+    .token-card { background: #e8f5e9; border: 2px solid #2e7d32; border-radius: 12px; padding: 16px; text-align: center; margin-top: 12px; }
+    .token-card h2 { margin: 4px 0; color: #1b5e20; font-size: 24px; }
   </style>
 </head>
 <body>
@@ -48,13 +53,12 @@
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('customer')">Menu & Order</button>
   <button class="tab-btn" onclick="switchTab('cart')">Cart (<span id="tabCartCount">0</span>)</button>
-  <button class="tab-btn" onclick="switchTab('admin')">Admin / Staff</button>
 </div>
 
 <!-- CUSTOMER MENU TAB -->
 <div id="customerTab" class="container">
   <div class="voice-box">
-    <button class="voice-btn" id="custVoiceBtn" onclick="startVoice('customer')">🎤 Bolkar Order Dein</button>
+    <button class="voice-btn" id="custVoiceBtn" onclick="startVoice()">🎤 Bolkar Order Dein</button>
     <p id="custVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Jaise bolen: "2 Vada Pav aur 1 Jalebi"</p>
   </div>
   <div id="menuList"><p style="text-align:center;">Menu load ho raha hai...</p></div>
@@ -66,13 +70,14 @@
     <h3>Aapka Order</h3>
     <div id="cartItems"><p>Cart khali hai.</p></div>
     <hr style="border:none; border-top:1px solid #eee;">
-    <h3 style="text-align:right; color:#c62828;">Total: ₹<span id="cartTotal">0</span></h3>
+    <h3 style="text-align:right; color:#c62828; margin:6px 0;">Total: ₹<span id="cartTotal">0</span></h3>
+    <p style="font-size:11px; color:#6d4c41; margin:0; text-align:right;">Har ₹10 par 1 Loyalty Point • 100 pts = ₹20 discount</p>
   </div>
 
   <div class="card">
     <h3>Details</h3>
     <label>Order Type</label>
-    <select id="orderType" onchange="toggleAddress()">
+    <select id="orderType" onchange="updateOrderModeUI()">
       <option value="Dine-in">Dine-in / Counter Pickup</option>
     </select>
 
@@ -80,54 +85,38 @@
     <input type="text" id="custName" placeholder="Naam likhein">
 
     <label>Mobile / WhatsApp Number *</label>
-    <input type="tel" id="custMobile" placeholder="10 digit number" maxlength="10">
+    <input type="tel" id="custMobile" placeholder="10 digit number" maxlength="10" oninput="checkCustomerPoints()">
+
+    <div id="loyaltyBox" class="points-box hidden">
+      <div id="loyaltyText">Points check ho rahe hain...</div>
+      <label id="redeemLabel" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:8px; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="redeemCheck" style="width:auto; margin:0;" onchange="updateCartUI()">
+        100 Points redeem karein (−₹20 discount, sirf shopping par)
+      </label>
+    </div>
 
     <div id="addressBox" class="hidden">
       <label>Delivery Address *</label>
       <textarea id="custAddress" rows="2" placeholder="Poora pata likhein"></textarea>
     </div>
 
-    <div class="qr-box">
+    <div id="payModeBox">
+      <label>Payment Option</label>
+      <select id="custPayMode" onchange="toggleQrBox()">
+        <option value="UPI">UPI (Online Pay)</option>
+        <option value="Cash">Cash (Counter par baad mein)</option>
+      </select>
+    </div>
+
+    <div class="qr-box" id="qrBox">
       <p style="margin:0 0 6px; font-weight:600;">Direct UPI Pay (0% Fee)</p>
       <img id="upiQrImg" src="" alt="UPI QR">
       <p style="font-size:12px; color:#555; margin:6px 0 0;">UPI ID: <strong id="displayUpiId"></strong></p>
+      <a id="upiPayBtn" class="upi-app-btn" href="#">⚡ Pay ₹0 via GPay / PhonePe / Paytm</a>
     </div>
 
-    <button class="primary-btn" onclick="placeOrder('Customer App', 'UPI', 'Pending')">Order Place Karein</button>
-    <p id="orderStatus" class="status-msg"></p>
-  </div>
-</div>
-
-<!-- ADMIN / STAFF TAB -->
-<div id="adminTab" class="container hidden">
-  <div id="adminLogin" class="card">
-    <h3>Staff / Admin Login</h3>
-    <input type="password" id="adminPin" placeholder="PIN daalein (Default: 1234)">
-    <button class="primary-btn" onclick="unlockAdmin()">Unlock</button>
-  </div>
-
-  <div id="adminPanel" class="hidden">
-    <div class="voice-box">
-      <button class="voice-btn" id="staffVoiceBtn" onclick="startVoice('staff')">🎤 Staff Voice Billing</button>
-      <p id="staffVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Bolen: "3 Kachori, 1 Farsan, Cash"</p>
-    </div>
-
-    <div class="card">
-      <h3>Counter / Offline Bill</h3>
-      <div id="adminCartSummary"><p style="font-size:13px;">Pehle Menu tab se item chunein ya Voice Billing dabayein.</p></div>
-      <h3 style="text-align:right; color:#c62828;">Total: ₹<span id="adminTotal">0</span></h3>
-      <label>Customer Naam (Optional)</label>
-      <input type="text" id="adminCustName" placeholder="Walk-in">
-      <label>Mobile Number (Optional)</label>
-      <input type="tel" id="adminCustMobile" placeholder="10 digit number" maxlength="10">
-      <label>Payment Mode</label>
-      <select id="adminPayMode">
-        <option value="Cash">Cash</option>
-        <option value="UPI">UPI</option>
-      </select>
-      <button class="secondary-btn" onclick="placeOrder('Offline Counter', document.getElementById('adminPayMode').value, 'Paid')">Bill Save Karein (Paid)</button>
-      <p id="adminStatus" class="status-msg"></p>
-    </div>
+    <button class="primary-btn" onclick="placeCustomerOrder()">Order Place Karein</button>
+    <div id="orderStatus"></div>
   </div>
 </div>
 
@@ -140,11 +129,11 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJOehzZrotkp9nBJG2Q4B-pPe3Sm6lum2U4vjvMXfow8qFeKFfez9jYDRuR7BbbMKB/exec";
   const UPI_ID = "thejayeshpaliwal@okaxis";
   const SHOP_NAME = "Shri Krishna Sweet Home";
-  const ADMIN_PIN = "1973";
 
   let menuItems = [];
   let settings = { Dine_In_Enabled: "ON", Delivery_Enabled: "OFF" };
   let cart = {};
+  let currentPoints = 0;
 
   document.getElementById("displayUpiId").textContent = UPI_ID;
 
@@ -159,7 +148,45 @@
         renderMenu();
       }
     } catch (err) {
-      document.getElementById("menuList").innerHTML = "<p style='color:red;'>Menu load nahi hua. SCRIPT_URL check karein.</p>";
+      document.getElementById("menuList").innerHTML = "<p style='color:red;'>Menu load nahi hua. Internet check karein.</p>";
+    }
+  }
+
+  async function checkCustomerPoints() {
+    const mob = document.getElementById("custMobile").value.trim();
+    const box = document.getElementById("loyaltyBox");
+    const txt = document.getElementById("loyaltyText");
+    const redeemLbl = document.getElementById("redeemLabel");
+    const redeemChk = document.getElementById("redeemCheck");
+
+    if (mob.length < 10) {
+      box.classList.add("hidden");
+      redeemChk.checked = false;
+      currentPoints = 0;
+      updateCartUI();
+      return;
+    }
+
+    box.classList.remove("hidden");
+    txt.textContent = "Points check ho rahe hain...";
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getPoints&mobile=${encodeURIComponent(mob)}`);
+      const data = await res.json();
+      currentPoints = Number(data.points || 0);
+      if (data.name && !document.getElementById("custName").value) {
+        document.getElementById("custName").value = data.name;
+      }
+      if (currentPoints >= 100) {
+        txt.innerHTML = `🎁 Aapke paas <b>${currentPoints} Points</b> hain! (Redeem ready)`;
+        redeemLbl.classList.remove("hidden");
+      } else {
+        txt.innerHTML = `⭐ Aapke paas <b>${currentPoints} Points</b> hain. (Redeem ke liye <b>${100 - currentPoints} aur points</b> chahiye — 100 pts = ₹20)`;
+        redeemLbl.classList.add("hidden");
+        redeemChk.checked = false;
+      }
+      updateCartUI();
+    } catch (e) {
+      box.classList.add("hidden");
     }
   }
 
@@ -172,31 +199,49 @@
     if (String(settings.Delivery_Enabled).toUpperCase() === "ON") {
       typeSelect.innerHTML += `<option value="Delivery">Home Delivery</option>`;
     }
-    toggleAddress();
+    updateOrderModeUI();
   }
 
-  function toggleAddress() {
+  function updateOrderModeUI() {
     const isDel = document.getElementById("orderType").value === "Delivery";
     document.getElementById("addressBox").classList.toggle("hidden", !isDel);
+    const paySelect = document.getElementById("custPayMode");
+    if (isDel) {
+      paySelect.value = "UPI";
+      document.getElementById("payModeBox").classList.add("hidden");
+    } else {
+      document.getElementById("payModeBox").classList.remove("hidden");
+    }
+    toggleQrBox();
+  }
+
+  function toggleQrBox() {
+    const isCash = document.getElementById("custPayMode").value === "Cash";
+    document.getElementById("qrBox").classList.toggle("hidden", isCash);
   }
 
   function renderMenu() {
     const el = document.getElementById("menuList");
     el.innerHTML = "";
     menuItems.forEach(item => {
+      const id = String(item.Item_ID).trim();
       const isOOS = String(item.Status).toLowerCase().includes("out");
-      const qty = cart[item.Item_ID] || 0;
+      const qty = cart[id] || 0;
+      const imgUrl = String(item.Image_URL || "").trim();
       const div = document.createElement("div");
       div.className = "menu-item" + (isOOS ? " out-of-stock" : "");
       div.innerHTML = `
-        <div class="item-info">
-          <h3>${item.Item_Name} ${isOOS ? '<span class="badge-oos">Out of Stock</span>' : ''}</h3>
-          <p>₹${item.Price} / ${item.Unit}</p>
+        <div class="item-left">
+          ${imgUrl ? `<img class="item-img" src="${imgUrl}" alt="${item.Item_Name}">` : ''}
+          <div class="item-info">
+            <h3>${item.Item_Name} ${isOOS ? '<span class="badge-oos">Out of Stock</span>' : ''}</h3>
+            <p>₹${item.Price} / ${item.Unit}</p>
+          </div>
         </div>
         <div class="qty-ctrl">
           ${isOOS ? '' : qty === 0
-            ? `<button class="add-btn" onclick="updateQty('${item.Item_ID}', 1)">+ Add</button>`
-            : `<button onclick="updateQty('${item.Item_ID}', -1)">-</button><span>${qty}</span><button onclick="updateQty('${item.Item_ID}', 1)">+</button>`
+            ? `<button class="add-btn" onclick="updateQty('${id}', 1)">+ Add</button>`
+            : `<button onclick="updateQty('${id}', -1)">-</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button>`
           }
         </div>`;
       el.appendChild(div);
@@ -226,59 +271,55 @@
 
   function updateCartUI() {
     const { total, count, lines } = getCartSummary();
+    const useRedeem = document.getElementById("redeemCheck").checked && currentPoints >= 100 && total >= 20;
+    const finalTotal = useRedeem ? Math.max(0, total - 20) : total;
+
     document.getElementById("tabCartCount").textContent = count;
     document.getElementById("barCount").textContent = `${count} item${count === 1 ? '' : 's'}`;
-    document.getElementById("barTotal").textContent = total;
-    document.getElementById("cartTotal").textContent = total;
-    document.getElementById("adminTotal").textContent = total;
+    document.getElementById("barTotal").textContent = finalTotal;
+    document.getElementById("cartTotal").textContent = useRedeem ? `${finalTotal} (−₹20 points)` : finalTotal;
 
     const listHtml = lines.length ? lines.map(l => `<p style="margin:6px 0; font-size:14px;">• ${l}</p>`).join("") : "<p>Cart khali hai.</p>";
     document.getElementById("cartItems").innerHTML = listHtml;
-    document.getElementById("adminCartSummary").innerHTML = listHtml;
 
-    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${total}&cu=INR`;
+    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${finalTotal}&cu=INR`;
     document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+    const payBtn = document.getElementById("upiPayBtn");
+    payBtn.href = upiLink;
+    payBtn.textContent = `⚡ Pay ₹${finalTotal} via GPay / PhonePe / Paytm`;
   }
 
   function switchTab(tab) {
     document.getElementById("customerTab").classList.toggle("hidden", tab !== "customer");
     document.getElementById("cartTab").classList.toggle("hidden", tab !== "cart");
-    document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
     document.querySelectorAll(".tab-btn").forEach((b, i) => {
-      b.classList.toggle("active", (tab === "customer" && i === 0) || (tab === "cart" && i === 1) || (tab === "admin" && i === 2));
+      b.classList.toggle("active", (tab === "customer" && i === 0) || (tab === "cart" && i === 1));
     });
   }
 
-  function unlockAdmin() {
-    if (document.getElementById("adminPin").value === ADMIN_PIN) {
-      document.getElementById("adminLogin").classList.add("hidden");
-      document.getElementById("adminPanel").classList.remove("hidden");
-    } else {
-      alert("Galat PIN!");
-    }
-  }
-
-  async function placeOrder(source, payMode, payStatus) {
+  async function placeCustomerOrder() {
     const { total, summary } = getCartSummary();
     if (total <= 0) return alert("Pehle koi item add karein!");
+    const payMode = document.getElementById("custPayMode").value;
+    const redeemPoints = document.getElementById("redeemCheck").checked && currentPoints >= 100;
+    if (redeemPoints && total < 20) return alert("Points redeem karne ke liye kam se kam ₹20 ki shopping karein.");
 
-    const isCust = source === "Customer App";
-    const name = isCust ? document.getElementById("custName").value.trim() : (document.getElementById("adminCustName").value.trim() || "Walk-in");
-    const mobile = isCust ? document.getElementById("custMobile").value.trim() : document.getElementById("adminCustMobile").value.trim();
-    const orderType = isCust ? document.getElementById("orderType").value : "Counter";
-    const address = (isCust && orderType === "Delivery") ? document.getElementById("custAddress").value.trim() : "";
+    const name = document.getElementById("custName").value.trim();
+    const mobile = document.getElementById("custMobile").value.trim();
+    const orderType = document.getElementById("orderType").value;
+    const address = orderType === "Delivery" ? document.getElementById("custAddress").value.trim() : "";
 
-    if (isCust && (!name || mobile.length < 10)) return alert("Naam aur 10-digit mobile number zaroor daalein!");
-    if (isCust && orderType === "Delivery" && !address) return alert("Delivery address daalein!");
+    if (!name || mobile.length < 10) return alert("Naam aur 10-digit mobile number zaroor daalein!");
+    if (orderType === "Delivery" && !address) return alert("Delivery address daalein!");
 
-    const statusEl = document.getElementById(isCust ? "orderStatus" : "adminStatus");
-    statusEl.textContent = "Order save ho raha hai...";
+    const statusEl = document.getElementById("orderStatus");
+    statusEl.innerHTML = "<p class='status-msg'>Order save ho raha hai...</p>";
 
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify({
-          order_source: source,
+          order_source: "Customer App",
           order_type: orderType,
           customer_name: name,
           mobile_number: mobile,
@@ -286,60 +327,96 @@
           items_summary: summary,
           total_amount: total,
           payment_mode: payMode,
-          payment_status: payStatus,
-          order_status: isCust ? "New" : "Completed"
+          payment_status: "Pending",
+          order_status: "New",
+          redeem_points: redeemPoints
         })
       });
       const data = await res.json();
       if (data.status === "ok") {
-        statusEl.textContent = `Done! Order ID: ${data.order_id} save ho gaya.`;
+        statusEl.innerHTML = `
+          <div class="token-card">
+            <div style="font-size:13px; color:#2e7d32; font-weight:600;">✅ Order Confirmed!</div>
+            <h2>${data.order_id}</h2>
+            <div>Total: <b>₹${data.final_total}</b> (${payMode === 'Cash' ? 'Cash at Counter' : 'UPI'})</div>
+            <div style="font-size:12px; margin-top:6px; color:#1b5e20;">
+              🎉 +${data.earned_points} points mile! Total Balance: <b>${data.total_points} pts</b>
+            </div>
+          </div>`;
+        document.getElementById("redeemCheck").checked = false;
         cart = {};
         renderMenu();
       } else {
-        statusEl.textContent = "Error: " + data.message;
+        statusEl.innerHTML = `<p style="color:red;">Error: ${data.message}</p>`;
       }
     } catch (e) {
-      statusEl.textContent = "Network error, dubara try karein.";
+      statusEl.innerHTML = "<p style='color:red;'>Network error, dubara try karein.</p>";
     }
   }
 
-  function startVoice(mode) {
+  function startVoice() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return alert("Chrome browser use karein (voice support ke liye).");
     const rec = new SpeechRecognition();
     rec.lang = "en-IN";
-    const btn = document.getElementById(mode === "customer" ? "custVoiceBtn" : "staffVoiceBtn");
-    const txt = document.getElementById(mode === "customer" ? "custVoiceText" : "staffVoiceText");
+    const btn = document.getElementById("custVoiceBtn");
+    const txt = document.getElementById("custVoiceText");
     btn.classList.add("listening");
     txt.textContent = "Sun raha hoon... boliye";
 
     rec.onresult = (e) => {
-      const spoken = e.results[0][0].transcript.toLowerCase();
-      txt.textContent = `Aapne bola: "${spoken}"`;
-      parseVoiceToCart(spoken, mode);
+      const spoken = e.results[0][0].transcript;
+      const added = parseVoiceToCart(spoken);
+      txt.textContent = added.length
+        ? `✅ Cart mein add hua: ${added.join(", ")}`
+        : `Suna: "${spoken}" — item match nahi hua, dubara bolein`;
     };
     rec.onend = () => btn.classList.remove("listening");
     rec.start();
   }
 
-  function parseVoiceToCart(text, mode) {
-    const numMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, chaar:4, four:4, paanch:5, five:5 };
+  function parseVoiceToCart(rawText) {
+    let text = rawText.toLowerCase();
+    const hindiNums = { "एक":"1", "दो":"2", "तीन":"3", "चार":"4", "पांच":"5", "पाँच":"5", "छह":"6", "सात":"7", "आठ":"8", "नौ":"9", "दस":"10",
+                        "ek":"1", "one":"1", "do":"2", "two":"2", "teen":"3", "three":"3", "chaar":"4", "char":"4", "four":"4",
+                        "paanch":"5", "panch":"5", "five":"5", "chhe":"6", "six":"6", "saat":"7", "seven":"7", "aath":"8", "eight":"8", "nau":"9", "nine":"9", "das":"10", "ten":"10" };
+    Object.keys(hindiNums).forEach(w => { text = text.replace(new RegExp(`\\b${w}\\b`, "gi"), hindiNums[w]); });
+
+    const aliases = {
+      "vada pav": ["vada pav", "wada pav", "bada pav", "vadapav", "wadapav", "वड़ा पाव", "वडा पाव", "बड़ा पाव", "vada"],
+      "bhaje pav": ["bhaje pav", "bhajiya pav", "bhaji pav", "भजे पाव", "भजिया पाव", "bhaje", "bhajiya"],
+      "kachori": ["kachori", "kachodi", "कचौरी", "कचोरी"],
+      "dhokla": ["dhokla", "khaman", "ढोकला", "खमन"],
+      "fafda": ["fafda", "phafda", "फाफड़ा", "फाफडा"],
+      "jalebi": ["jalebi", "jilebi", "जलेबी"],
+      "masala papdi": ["masala papdi", "papdi", "पापड़ी", "पापडी"],
+      "gulab jamun": ["gulab jamun", "jamun", "गुलाब जामुन"],
+      "farsan": ["farsan", "mix farsan", "namkeen", "फरसाण", "नमकीन"],
+      "churma": ["churma", "चूरमा"],
+      "meetha vada": ["meetha vada", "mitha vada", "मीठा वड़ा", "मीठा वडा"]
+    };
+
+    const added = [];
     menuItems.forEach(item => {
       if (String(item.Status).toLowerCase().includes("out")) return;
-      const name = item.Item_Name.toLowerCase();
-      if (text.includes(name)) {
-        const regex = new RegExp(`(\\d+|ek|one|do|two|teen|three|chaar|four|paanch|five)\\s+${name}`);
-        const match = text.match(regex);
-        let q = 1;
-        if (match) q = isNaN(match[1]) ? (numMap[match[1]] || 1) : Number(match[1]);
-        cart[item.Item_ID] = (cart[item.Item_ID] || 0) + q;
+      const baseName = item.Item_Name.toLowerCase().trim();
+      const id = String(item.Item_ID).trim();
+      const keys = aliases[baseName] || [baseName];
+
+      for (const k of keys) {
+        const idx = text.indexOf(k);
+        if (idx !== -1) {
+          const before = text.slice(Math.max(0, idx - 12), idx);
+          const numMatch = before.match(/(\d+)\s*$/);
+          const q = numMatch ? Number(numMatch[1]) : 1;
+          cart[id] = (cart[id] || 0) + q;
+          added.push(`${item.Item_Name} x${q}`);
+          break;
+        }
       }
     });
-    if (mode === "staff") {
-      if (text.includes("cash")) document.getElementById("adminPayMode").value = "Cash";
-      if (text.includes("upi") || text.includes("online")) document.getElementById("adminPayMode").value = "UPI";
-    }
-    renderMenu();
+    if (added.length) renderMenu();
+    return added;
   }
 
   loadMenu();
