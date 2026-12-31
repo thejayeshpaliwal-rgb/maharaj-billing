@@ -6,34 +6,211 @@
   <title>Shri Krishna Sweet Home - MAHARAJ Vade Wale</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #fff8f0; color: #2b1d14; padding-bottom: 90px; }
-    header { background: linear-gradient(135deg, #c62828, #e65100); color: #fff; padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-    header h1 { margin: 0; font-size: 18px; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
-    .tabs { display: flex; background: #fff; border-bottom: 1px solid #ead8c5; position: sticky; top: 62px; z-index: 9; }
-    .tab-btn { flex: 1; padding: 12px; border: none; background: none; font-weight: 600; color: #7a5c48; cursor: pointer; font-size: 14px; }
-    .tab-btn.active { color: #c62828; border-bottom: 3px solid #c62828; }
+    body { margin: 0; background: #fff8ee; color: #2b1d14; padding-bottom: 90px; }
+
+    /* Royal Heritage Header matching Logo */
+    header {
+      background: linear-gradient(135deg, #102a6b, #8b1e1e);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      border-bottom: 2px solid #d4af37;
+    }
+    .header-inner {
+      max-width: 600px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #d4af37;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .brand-text { flex: 1; }
+    .brand-text h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+    .brand-text p { margin: 2px 0 0; font-size: 11px; color: #ffd97d; font-weight: 600; }
+    .insta-top-btn {
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      color: #fff;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #ead8c5;
+      position: sticky;
+      top: 80px;
+      z-index: 15;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: none;
+      font-weight: 700;
+      color: #7a5c48;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .tab-btn.active { color: #8b1e1e; border-bottom: 3px solid #d4af37; background: #fffbf5; }
+
     .container { padding: 12px; max-width: 600px; margin: auto; }
-    .voice-box { background: #fff3e0; border: 1px dashed #e65100; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 14px; }
-    .voice-btn { background: #e65100; color: #fff; border: none; padding: 10px 18px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .voice-btn.listening { background: #c62828; animation: pulse 1s infinite; }
+
+    .voice-box {
+      background: linear-gradient(135deg, #fff3e0, #ffecb3);
+      border: 1.5px dashed #c67c00;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .voice-btn {
+      background: linear-gradient(135deg, #c62828, #e65100);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(198,40,40,0.3);
+    }
+    .voice-btn.listening { background: #102a6b; animation: pulse 1s infinite; }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    .menu-item { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #102a6b;
+      margin: 14px 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(43,29,20,0.06);
+      border: 1px solid #f0e2d0;
+    }
     .menu-item.out-of-stock { opacity: 0.55; }
     .item-left { display: flex; align-items: center; gap: 10px; }
     .item-img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: #f3e5d8; flex-shrink: 0; }
-    .item-info h3 { margin: 0 0 4px; font-size: 15px; }
-    .item-info p { margin: 0; font-size: 13px; color: #6d4c41; }
-    .badge-oos { background: #ffcdd2; color: #b71c1c; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .item-info h3 { margin: 0 0 3px; font-size: 15px; color: #2b1d14; }
+    .item-info p { margin: 0; font-size: 13px; color: #8b1e1e; font-weight: 700; }
+    .badge-oos { background: #ffcdd2; color: #b71c1c; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
     .qty-ctrl { display: flex; align-items: center; gap: 8px; }
-    .qty-ctrl button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #c62828; background: #fff; color: #c62828; font-size: 18px; font-weight: bold; cursor: pointer; }
-    .qty-ctrl button.add-btn { width: auto; padding: 0 12px; font-size: 13px; background: #c62828; color: #fff; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .qty-ctrl button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid #8b1e1e; background: #fff; color: #8b1e1e; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .qty-ctrl button.add-btn { width: auto; padding: 0 14px; font-size: 13px; background: #8b1e1e; color: #fff; border: none; }
+
+    /* About Us / Dadaji Heritage Card */
+    .story-card {
+      background: linear-gradient(180deg, #fffdf9, #fdf1dc);
+      border: 1.5px solid #d4af37;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin: 22px 0 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(139,30,30,0.08);
+    }
+    .heritage-badge {
+      display: inline-block;
+      background: #102a6b;
+      color: #ffd97d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .dadaji-photo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 3px solid #d4af37;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      margin-bottom: 10px;
+    }
+    .story-card h2 { margin: 4px 0 2px; font-size: 18px; color: #8b1e1e; }
+    .story-card .founder-sub { font-size: 12px; color: #102a6b; font-weight: 700; margin: 0 0 12px; }
+    .story-card p { font-size: 13.5px; line-height: 1.6; color: #432e22; margin: 0 0 10px; text-align: left; }
+    .story-quote {
+      font-style: italic;
+      font-weight: 600;
+      color: #8b1e1e !important;
+      text-align: center !important;
+      border-top: 1px dashed #d4af37;
+      padding-top: 10px;
+      margin-top: 12px !important;
+    }
+
+    /* Professional Footer */
+    footer {
+      background: #102a6b;
+      color: #fff;
+      border-top: 3px solid #d4af37;
+      padding: 20px 16px 26px;
+      margin-top: 20px;
+      text-align: center;
+      border-radius: 20px 20px 0 0;
+    }
+    footer .footer-logo { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #d4af37; margin-bottom: 8px; object-fit: cover; }
+    footer h3 { margin: 2px 0; font-size: 17px; color: #ffd97d; }
+    footer .footer-sub { font-size: 12px; opacity: 0.9; margin: 0 0 12px; }
+    .footer-info { font-size: 13px; line-height: 1.65; color: #eef2ff; margin-bottom: 14px; }
+    .footer-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn-call {
+      background: #2e7d32;
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-insta {
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .footer-copy { font-size: 11px; opacity: 0.7; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 10px; margin-top: 8px; }
+
+    .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0e2d0; }
     input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d7c3b0; border-radius: 8px; font-size: 14px; }
-    .primary-btn { width: 100%; background: #c62828; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .primary-btn { width: 100%; background: linear-gradient(135deg, #8b1e1e, #c62828); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .upi-app-btn { display: block; width: 100%; background: #1a73e8; color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 10px; }
-    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #2b1d14; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
-    .cart-bar button { background: #ff9800; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1f140d; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 25; border-top: 2px solid #d4af37; }
+    .cart-bar button { background: #ffd97d; color: #102a6b; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; }
     .hidden { display: none !important; }
     .qr-box { text-align: center; padding: 12px; background: #fafafa; border-radius: 10px; margin: 10px 0; border: 1px solid #eee; }
     .qr-box img { max-width: 185px; border-radius: 8px; }
@@ -46,8 +223,14 @@
 <body>
 
 <header>
-  <h1>Shri Krishna Sweet Home</h1>
-  <p>MAHARAJ Vade Wale • Ahilyanagar</p>
+  <div class="header-inner">
+    <img class="brand-logo" src="1000301480.png" alt="Maharaj Vade Wale Logo">
+    <div class="brand-text">
+      <h1>Shri Krishna Sweet Home</h1>
+      <p>MAHARAJ Vade Wale • Since 1980</p>
+    </div>
+    <a class="insta-top-btn" href="https://www.instagram.com/maharajvadewale?gwpx=czhkbjRldWcwbWd2" target="_blank" rel="noopener">📸 Follow</a>
+  </div>
 </header>
 
 <div class="tabs">
@@ -61,7 +244,20 @@
     <button class="voice-btn" id="custVoiceBtn" onclick="startVoice()">🎤 Bolkar Order Dein</button>
     <p id="custVoiceText" style="font-size:12px; color:#5d4037; margin:8px 0 0;">Jaise bolen: "2 Vada Pav aur 1 Jalebi"</p>
   </div>
+
+  <div class="section-title">🔥 Hamara Taza Menu</div>
   <div id="menuList"><p style="text-align:center;">Menu load ho raha hai...</p></div>
+
+  <!-- ABOUT US / DADAJI HERITAGE STORY -->
+  <div class="story-card">
+    <div class="heritage-badge">✨ Serving Since 1980 ✨</div><br>
+    <img class="dadaji-photo" src="1000182429.jpg" alt="Shri Madanlal Paliwal">
+    <h2>Hamari Kahani</h2>
+    <p class="founder-sub">Shri Madanlal Paliwal Ji (Sansthapak / Dadaji)</p>
+    <p>Saal <strong>1980</strong> mein ek chhote se sapne aur apni khaas gharelu recipe ke saath <strong>Shri Madanlal Paliwal ji</strong> ne Ahilyanagar ki Khist Galli mein <strong>Shri Krishna Sweet Home — MAHARAJ Vade Wale</strong> ki shuruat ki thi.</p>
+    <p>Unka ek hi usool tha—<em>"Swad aisa ho jo ghar ki yaad dilaye, aur shuddhata aisi jismein kabhi koi samjhauta na ho."</em> Har subah wahi purane masalon ki khushboo, wahi garma-garam Vada Pav aur wahi mithai ka bharosa aaj bhi teesri peedhi tak usi pyaar ke saath nibhaya ja raha hai.</p>
+    <p class="story-quote">"46 saalon ka vishwas, dadaji ka aashirwad, aur aapka har ek muskurata chehra — yahi hamari asli kamai hai."</p>
+  </div>
 </div>
 
 <!-- CART & CHECKOUT TAB -->
@@ -70,7 +266,7 @@
     <h3>Aapka Order</h3>
     <div id="cartItems"><p>Cart khali hai.</p></div>
     <hr style="border:none; border-top:1px solid #eee;">
-    <h3 style="text-align:right; color:#c62828; margin:6px 0;">Total: ₹<span id="cartTotal">0</span></h3>
+    <h3 style="text-align:right; color:#8b1e1e; margin:6px 0;">Total: ₹<span id="cartTotal">0</span></h3>
     <p style="font-size:11px; color:#6d4c41; margin:0; text-align:right;">Har ₹10 par 1 Loyalty Point • 100 pts = ₹20 discount</p>
   </div>
 
@@ -119,6 +315,23 @@
     <div id="orderStatus"></div>
   </div>
 </div>
+
+<!-- PROFESSIONAL FOOTER -->
+<footer>
+  <img class="footer-logo" src="1000301480.png" alt="Logo">
+  <h3>Shri Krishna Sweet Home</h3>
+  <p class="footer-sub">MAHARAJ Vade Wale • Since 1980</p>
+  <div class="footer-info">
+    📍 Khist Galli, Nalegaon, Ahilyanagar,<br>Maharashtra 414001<br>
+    ⏰ Rozana: Subah 9:00 AM se Raat 9:00 PM tak<br>
+    📞 +91 90793 20623
+  </div>
+  <div class="footer-btns">
+    <a class="btn-call" href="tel:9079320623">📞 Call Karein</a>
+    <a class="btn-insta" href="https://www.instagram.com/maharajvadewale?gwpx=czhkbjRldWcwbWd2" target="_blank" rel="noopener">📸 Instagram @maharajvadewale</a>
+  </div>
+  <div class="footer-copy">© 2026 Shri Krishna Sweet Home - MAHARAJ Vade Wale</div>
+</footer>
 
 <div class="cart-bar" id="cartBar" onclick="switchTab('cart')">
   <div><strong id="barCount">0 items</strong> | ₹<span id="barTotal">0</span></div>
@@ -295,6 +508,7 @@
     document.querySelectorAll(".tab-btn").forEach((b, i) => {
       b.classList.toggle("active", (tab === "customer" && i === 0) || (tab === "cart" && i === 1));
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function placeCustomerOrder() {
