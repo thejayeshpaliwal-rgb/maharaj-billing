@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #fff8f0; color: #2b1d14; padding-bottom: 40px; }
-    header { background: #2b1d14; color: #fff; padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+    header { background: #2b1d14; color: #fff; padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; border-bottom: 2px solid #d4af37; }
     header h1 { margin: 0; font-size: 18px; }
     header p { margin: 2px 0 0; font-size: 12px; opacity: 0.85; }
     .container { padding: 12px; max-width: 600px; margin: auto; }
@@ -19,7 +19,7 @@
     .primary-btn { width: 100%; background: #c62828; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .secondary-btn { width: 100%; background: #2e7d32; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .small-btn { background: #e65100; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .paid-btn { background: #2e7d32; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .paid-btn { background: #2e7d32; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 6px; }
     .hidden { display: none !important; }
     .sales-grid { display: flex; gap: 8px; margin-top: 8px; }
     .sales-box { flex: 1; background: #fff3e0; padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; }
@@ -31,13 +31,92 @@
     .qty-ctrl { display: flex; align-items: center; gap: 8px; }
     .qty-ctrl button { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #c62828; background: #fff; color: #c62828; font-weight: bold; cursor: pointer; }
     .status-msg { font-size: 13px; color: #2e7d32; font-weight: 600; margin-top: 6px; }
+
+    /* BADA NEW ORDER POP-UP MODAL */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 20px;
+      border: 4px solid #c62828;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .popup-badge {
+      display: inline-block;
+      background: #c62828;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .popup-title { margin: 0 0 6px; font-size: 24px; color: #102a6b; }
+    .popup-meta { font-size: 14px; color: #444; margin-bottom: 12px; line-height: 1.5; }
+    .popup-items {
+      background: #fff3e0;
+      border: 2px dashed #e65100;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #2b1d14;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .popup-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #c62828;
+      margin-bottom: 14px;
+    }
+    .popup-done-btn {
+      width: 100%;
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .popup-min-btn {
+      width: 100%;
+      background: #f5f5f5;
+      color: #555;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
 
 <header>
   <h1>MAHARAJ Vade Wale • Admin</h1>
-  <p>Staff Counter Billing & Live Orders</p>
+  <p>Staff Counter Billing & Live Orders (Auto-Refresh: 15s)</p>
 </header>
 
 <div class="container">
@@ -101,12 +180,46 @@
   </div>
 </div>
 
+<!-- BADA NEW ORDER POP-UP -->
+<div id="newOrderPopup" class="popup-overlay hidden">
+  <div class="popup-box">
+    <div class="popup-badge">🔔 NAYA ORDER AAYA HAI!</div>
+    <h2 class="popup-title" id="popOrderId">ORD-000000</h2>
+    <div class="popup-meta" id="popMeta"></div>
+    <div class="popup-items" id="popItems"></div>
+    <div class="popup-total">
+      <span id="popPayMode">UPI</span>
+      <span id="popTotal">₹0</span>
+    </div>
+    <button class="popup-done-btn" id="popDoneBtn">✅ Mark as Paid / Completed</button>
+    <button class="popup-min-btn" onclick="closePopup()">Baad mein dekhein (Chhota rakhein)</button>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJOehzZrotkp9nBJG2Q4B-pPe3Sm6lum2U4vjvMXfow8qFeKFfez9jYDRuR7BbbMKB/exec";
   const ADMIN_PIN = "1973";
 
   let menuItems = [];
   let cart = {};
+  let dismissedIds = new Set();
+  let activePopupOrderId = null;
+  let pollTimer = null;
+
+  function playAlertBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.value = 0.25;
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+    } catch (e) {}
+  }
 
   function unlockAdmin() {
     if (document.getElementById("adminPin").value === ADMIN_PIN) {
@@ -114,6 +227,7 @@
       document.getElementById("adminPanel").classList.remove("hidden");
       loadMenu();
       loadOrders();
+      if (!pollTimer) pollTimer = setInterval(loadOrders, 15000); // Har 15 sec auto-check
     } else {
       alert("Galat PIN!");
     }
@@ -157,9 +271,37 @@
     renderAdminMenu();
   }
 
+  function showOrderPopup(o) {
+    const oid = String(o.Order_ID || "");
+    const otype = o.Order_Type || "Dine-in";
+    const cname = o.Customer_Name || "Customer";
+    const mob = o.Mobile_Number || "";
+    const items = o.Items_Summary || "";
+    const total = o.Total_Amount || 0;
+    const payMode = o.Payment_Mode || "";
+    const payStatus = o.Payment_Status || "Pending";
+
+    const isNew = activePopupOrderId !== oid;
+    activePopupOrderId = oid;
+
+    document.getElementById("popOrderId").textContent = oid;
+    document.getElementById("popMeta").innerHTML = `<b>${cname}</b> ${mob ? '• ' + mob : ''}<br>Type: <b>${otype}</b> • Status: <b>${payStatus}</b>`;
+    document.getElementById("popItems").innerHTML = String(items).split(",").map(s => `• ${s.trim()}`).join("<br>");
+    document.getElementById("popPayMode").textContent = payMode;
+    document.getElementById("popTotal").textContent = `₹${total}`;
+    document.getElementById("popDoneBtn").onclick = () => markOrderPaid(oid);
+    document.getElementById("newOrderPopup").classList.remove("hidden");
+    if (isNew) playAlertBeep();
+  }
+
+  function closePopup() {
+    if (activePopupOrderId) dismissedIds.add(activePopupOrderId);
+    activePopupOrderId = null;
+    document.getElementById("newOrderPopup").classList.add("hidden");
+  }
+
   async function loadOrders() {
     const el = document.getElementById("liveOrdersList");
-    el.innerHTML = "<p style='font-size:13px;'>Loading...</p>";
     try {
       const res = await fetch(SCRIPT_URL + "?action=getOrders");
       const data = await res.json();
@@ -174,16 +316,26 @@
         el.innerHTML = "<p style='font-size:13px;'>Abhi koi order nahi hai.</p>";
         return;
       }
+
+      // Check for first Pending order to show BIG POP-UP
+      const pendingOrder = orders.find(o => {
+        const oid = String(o.Order_ID || "");
+        const payStatus = String(o.Payment_Status || "").toLowerCase();
+        const ordStatus = String(o.Order_Status || "").toLowerCase();
+        return payStatus !== "paid" && ordStatus !== "completed" && !dismissedIds.has(oid);
+      });
+      if (pendingOrder) showOrderPopup(pendingOrder);
+      else if (activePopupOrderId) closePopup();
+
       el.innerHTML = orders.map(o => {
-        const vals = Object.values(o);
-        const oid = o.Order_ID || vals[1] || "";
-        const otype = o.Order_Type || vals[4] || "";
-        const cname = o.Customer_Name || vals[5] || "Customer";
-        const mob = o.Mobile || o.Mobile_Number || vals[6] || "";
-        const items = o.Items || o.Items_Summary || vals[8] || "";
-        const total = o.Total || o.Total_Amount || vals[9] || 0;
-        const payMode = o.Payment_Mode || vals[10] || "";
-        const payStatus = o.Payment_Status || vals[11] || "";
+        const oid = o.Order_ID || "";
+        const otype = o.Order_Type || "";
+        const cname = o.Customer_Name || "Customer";
+        const mob = o.Mobile_Number || "";
+        const items = o.Items_Summary || "";
+        const total = o.Total_Amount || 0;
+        const payMode = o.Payment_Mode || "";
+        const payStatus = o.Payment_Status || "";
         const isPaid = String(payStatus).toLowerCase() === "paid";
 
         return `
@@ -194,7 +346,9 @@
             </div>
             <div><b>${cname}</b> ${mob ? '• ' + mob : ''} (${otype})</div>
             <div style="margin:4px 0; color:#444;">${items}</div>
-            ${isPaid ? '<span style="color:#2e7d32; font-weight:600; font-size:12px;">✓ Paid & Completed</span>' : `<button class="paid-btn" onclick="markOrderPaid('${oid}')">Mark as Paid / Completed</button>`}
+            ${isPaid
+              ? '<span style="color:#2e7d32; font-weight:600; font-size:12px;">✓ Paid & Completed</span>'
+              : `<button class="paid-btn" onclick="markOrderPaid('${oid}')">Mark as Paid / Completed</button>`}
           </div>`;
       }).join("");
     } catch (e) {
@@ -209,7 +363,11 @@
         body: JSON.stringify({ action: "markPaid", order_id: orderId })
       });
       const data = await res.json();
-      if (data.status === "ok") loadOrders();
+      if (data.status === "ok") {
+        dismissedIds.add(String(orderId));
+        if (activePopupOrderId === String(orderId)) closePopup();
+        loadOrders();
+      }
     } catch (e) { alert("Error!"); }
   }
 
